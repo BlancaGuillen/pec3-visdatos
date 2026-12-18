@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las cancelaciones en dos hoteles de Portugal · PEC 3</title>
+<script>
+/* =====================================================================
+   BIG IDEA · es el titular de la página. Edítala aquí (entre comillas).
+   ===================================================================== */
+const BIG_IDEA = "97 de cada 100 cancelaciones vienen de dos grupos: clientes de Portugal y extranjeros que reservan por agencia online. Además, cuanto antes se reserva, más se cancela.";
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Fuente: para cambiarla, cambia el enlace de Google Fonts de arriba y esta línea */
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  /* Colores: cada uno con un único significado */
+  --canc:#0f7c80;      /* cancelada (barras de % cancelado) */
+  /* Origen = tono (Portugal verde, extranjeros morado); canal = intensidad (intenso = agencia online, claro = otros canales) */
+  --pt:#3f7a1c;  --pt-l:#bcd9a4;   /* Portugal */
+  --ex:#6a3d9a;  --ex-l:#c4a3dc;   /* Extranjeros */
+  --tsd:#2f4858;       /* tipo: sin depósito */
+  --tnr:#e0a83a;       /* tipo: no reembolsable */
+  --nocanc:#e4e4e4;    /* no cancelada */
+  --urbano:#257de0; --resort:#f47230;   /* solo donde se comparan hoteles */
+  --g2:#a9a9a9; --ink:#1f1f1f; --muted:#5e5e5e; --line:#e6e6e6;
+  --bg:#f4f4f2; --card:#ffffff; --soft:#f6f6f6;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+header.top{padding:36px 0 24px}
+.toprow{display:flex;justify-content:space-between;align-items:baseline;gap:8px 20px;flex-wrap:wrap;margin:0 0 6px}
+.toprow .kicker{margin:0}
+.author{font-size:14px;font-weight:600;color:var(--ink);margin:0}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.15;margin:0 0 14px;font-weight:700}
+.headline{font-size:clamp(20px,2.2vw,27px);line-height:1.35;font-weight:600;margin:0 0 14px;border-left:6px solid var(--canc);padding:2px 0 2px 18px}
+.context{font-size:15px;color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.card{background:var(--card);border-radius:10px;padding:22px 24px 18px;box-shadow:0 1px 2px rgba(0,0,0,.06);min-width:0;display:flex;flex-direction:column}
+.step{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.card h2{font-size:clamp(20px,2vw,25px);line-height:1.2;margin:0 0 6px;font-weight:700}
+.sub{font-size:15px;color:var(--muted);margin:0 0 12px}
+.caption{font-size:15px;background:var(--soft);border-radius:6px;padding:10px 12px;margin:14px 0 0}
+.card .caption:last-child{margin-top:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:0 0 8px;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.views{display:inline-flex;border:1px solid var(--muted);border-radius:8px;overflow:hidden;margin:0 0 12px;align-self:flex-start}
+.views button,.seg-ctl button{font:inherit;font-size:14px;border:0;background:#fff;color:var(--ink);padding:6px 14px;cursor:pointer}
+.views button+button,.seg-ctl button+button{border-left:1px solid var(--muted)}
+.views button[aria-pressed="true"],.seg-ctl button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+
+/* 1 · Cuadrícula */
+.g1{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.waffle{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(260px,100%)}
+.waffle span{aspect-ratio:1;border-radius:3px;background:var(--nocanc)}
+.waffle span.u{background:var(--urbano)} .waffle span.r{background:var(--resort)}
+.hero{font-size:clamp(48px,5.5vw,68px);font-weight:700;line-height:1;margin:0 0 4px}
+.hero-sub{font-size:16px;color:var(--muted);margin:0 0 16px}
+.side{flex:1;min-width:190px}
+.legend.col{flex-direction:column;align-items:flex-start}
+
+/* Barras verticales con anotaciones */
+.duo{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:22px;margin-top:4px}
+.mini{font-size:15px;font-weight:600;margin:0 0 10px;line-height:1.3}
+.mini span{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.vb{display:flex;align-items:flex-end;gap:14px;border-bottom:1px solid #9a9a9a;padding:0 4px}
+.vb .colm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
+.vb .tot{font-size:16px;font-weight:700;margin-bottom:4px}
+.vb .stk{width:min(76px,80%);display:flex;flex-direction:column-reverse;gap:2px}
+.vb .seg{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;border-radius:2px}
+.vb .stk .seg:last-child{border-radius:4px 4px 2px 2px}
+.vbl{display:flex;gap:14px;padding:6px 4px 0}
+.vbl div{flex:1;text-align:center;font-size:14px;line-height:1.25;min-width:0}
+.vbl span{display:block;color:var(--muted);font-size:13px}
+
+/* Puente, separador e interruptor */
+.bridge{background:var(--card);border-radius:10px;padding:24px 28px;font-size:19px;line-height:1.45;border-left:6px solid var(--muted);margin:0 0 24px}
+.card.wide{margin-bottom:20px}
+.trio{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+@media (max-width:900px){.trio{grid-template-columns:1fr}}
+.hrow .name{min-width:0}
+.hb{display:flex;gap:2px;height:44px}
+.hb>div,.hrow .bar>div{display:flex;align-items:center;padding:0 12px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;border-radius:3px}
+.hrow{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;margin-bottom:8px}
+.hrow .name{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.hrow .bar{display:flex;gap:2px;height:36px}
+.bridge p{margin:0}
+.divider{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.divider::before,.divider::after{content:"";flex:1;border-top:2px solid var(--ink)}
+.toggle-bar{position:sticky;top:0;z-index:20;background:rgba(244,244,242,.96);backdrop-filter:blur(4px);padding:12px 0;margin-bottom:8px;display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap}
+.toggle-bar .lbl{font-size:14px;font-weight:600}
+.seg-ctl{display:inline-flex;border:1px solid var(--muted);border-radius:8px;overflow:hidden}
+
+/* 4 · Líneas */
+.chart svg{display:block;overflow:visible}
+.tick{font-size:12px;fill:var(--muted)} .axis-title{font-size:12px;fill:var(--muted)}
+.endlab{font-size:13px;font-weight:600;fill:var(--ink)}
+.hit{fill:transparent;pointer-events:all} .hit:focus{outline:none} .hit:focus-visible{stroke:var(--ink);stroke-width:2}
+
+/* Notas */
+@media (max-width:520px){ .duo{grid-template-columns:1fr} }
+.brk{display:flex;gap:2px;margin:0 0 4px}
+.brk div{font-size:14px;font-weight:600;padding:0 0 3px 2px;border-bottom:2px solid #9a9a9a;white-space:nowrap;overflow:hidden;min-width:0}
+.stk100{display:flex;gap:2px;height:58px}
+.stk100>div{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 10px;border-radius:3px;overflow:hidden;white-space:nowrap;min-width:0;line-height:1.25}
+.stk100 b{font-size:16px} .stk100 span{font-size:13px}
+.stk100 b,.stk100 span{position:relative;z-index:1}
+.stk100 .dl{position:absolute;top:0;bottom:0;border-left:2px dashed rgba(31,31,31,.4)}
+@media (max-width:600px){ .hrow{grid-template-columns:1fr !important;gap:4px;margin-bottom:12px} }
+.notes{background:var(--card);border-radius:10px;padding:22px 26px;display:grid;grid-template-columns:1fr 1fr;gap:28px;font-size:14px;color:#333;margin-bottom:20px}
+.notes h3{font-size:15px;margin:0 0 6px} .notes ul{margin:0;padding-left:18px} .notes li{margin-bottom:5px}
+footer{font-size:13px;color:var(--muted);padding:0 0 40px}
+
+#tip{position:fixed;z-index:50;pointer-events:none;background:#1f1f1f;color:#fff;font-size:13px;line-height:1.45;padding:8px 10px;border-radius:6px;max-width:260px;opacity:0;transition:opacity .12s;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#tip.on{opacity:1} #tip .t{font-weight:600} #tip .m{color:#cfcfcf}
+
+@media (max-width:900px){ .grid,.notes{grid-template-columns:1fr} .wrap{padding:0 16px} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="toprow">
+    <p class="kicker">PEC 3 · Visualización de datos · Máster en Ciencia de Datos</p>
+    <p class="author">Blanca Guillén Cebrián</p>
+  </div>
+  <h1>Las cancelaciones en dos hoteles de Portugal</h1>
+  <p class="headline" id="headline"></p>
+</header>
+
+<div class="grid">
+  <!-- 1 · Cuánto se cancela -->
+  <article class="card" aria-labelledby="t1">
+    <p class="step">Cuánto se cancela</p>
+    <h2 id="t1">Más de una de cada tres reservas se cancela</h2>
+    <div class="g1">
+      <div class="waffle" id="waffle" role="img"></div>
+      <div class="side">
+        <p class="hero" id="hero"></p>
+        <p class="hero-sub">de las reservas se cancelan</p>
+        <ul class="legend col">
+          <li><span class="sw" style="background:var(--urbano)"></span>Cancelada · hotel urbano</li>
+          <li><span class="sw" style="background:var(--resort)"></span>Cancelada · resort</li>
+          <li><span class="sw" style="background:var(--nocanc)"></span>No cancelada</li>
+        </ul>
+      </div>
+    </div>
+    <p class="caption" id="cap1"></p>
+  </article>
+
+  <!-- Hoteles por mes -->
+  <article class="card" aria-labelledby="tH">
+    <p class="step">A lo largo del año</p>
+    <h2 id="tH">Estables en el hotel urbano, más variables en el resort</h2>
+    <p class="sub" style="margin-bottom:6px">En ambos, las cancelaciones suben en abril y bajan en noviembre<br>% de reservas canceladas por mes de llegada</p>
+    <div class="chart" id="cH"></div>
+  </article>
+</div>
+
+<article class="card wide" aria-labelledby="t2">
+  <p class="step">En qué reservas</p>
+  <h2 id="t2">Tipo de reserva</h2>
+  <h3 class="mini">Reservas<span>% de todas las reservas</span></h3>
+  <div class="hb" id="c2a" role="img"></div>
+  <h3 class="mini" style="margin-top:22px">Cancelaciones<span>% canceladas dentro de cada tipo</span></h3>
+  <div id="c2b" role="img"></div>
+  <p class="caption" id="cap2"></p>
+</article>
+
+<div class="bridge"><p id="bridge"></p></div>
+
+<div id="analisis">
+  <div class="divider">Reservas sin depósito</div>
+  <div class="toggle-bar">
+    <span class="lbl" id="tglLbl">Mostrar:</span>
+    <div class="seg-ctl" role="group" aria-labelledby="tglLbl">
+      <button type="button" data-a="sin_deposito" aria-pressed="true">Solo sin depósito</button>
+      <button type="button" data-a="todas" aria-pressed="false">Todas las reservas</button>
+    </div>
+  </div>
+
+  <!-- Quién cancela -->
+  <article class="card wide" aria-labelledby="t3">
+    <p class="step">Quién cancela</p>
+    <h2 id="t3" style="margin-bottom:16px">La nacionalidad importa: los clientes de Portugal cancelan más a menudo que los extranjeros</h2>
+    <div class="trio">
+      <div><h3 class="mini">Nacionalidad<span>% canceladas de sus reservas</span></h3><div id="c3a" role="img"></div></div>
+      <div><h3 class="mini">Canal utilizado<span>% de las cancelaciones de cada uno</span></h3>
+        <div id="c3b" role="img"></div></div>
+    </div>
+    <h3 class="mini" style="margin-top:26px" id="t3c"></h3>
+    <div id="c3c" role="img"></div>
+    <p class="caption" id="cap3"></p>
+  </article>
+
+  <!-- Antelación -->
+  <article class="card wide" aria-labelledby="t4">
+    <p class="step">Cuándo se cancela más</p>
+    <h2 id="t4">Cuanto antes se reserva, más se cancela</h2>
+    <p class="sub" id="sub4"></p>
+    <div class="chart" id="c4"></div>
+    <p class="caption" id="cap4"></p>
+  </article>
+</div>
+
+<section class="notes" aria-label="Limitaciones y método">
+  <div>
+    <h3>Limitaciones</h3>
+    <ul>
+      <li>Solo hay datos de 2015 a 2017 de dos hoteles de Portugal (Lisboa y Algarve): las conclusiones no se generalizan.</li>
+      <li>«Sin depósito» significa que no se registró depósito; no implica cancelación gratuita.</li>
+      <li>Es un análisis de asociación: muestra qué reservas cancelan más, no por qué. Los datos no incluyen los motivos.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Datos y método</h3>
+    <ul>
+      <li>Antonio, de Almeida y Nunes (2019), <em>Hotel booking demand datasets</em>, Data in Brief, 22.</li>
+      <li>Limpieza y cifras en R y Python. Una regresión logística muestra que el origen, el canal y la antelación son las variables con más peso; el tipo de hotel, el número de noches y el mes apenas aportan.</li>
+      <li>Agencia online = Online TA.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>PEC 3 · Visualización de datos · Máster en Ciencia de Datos · Blanca Guillén Cebrián</footer>
+</div>
+
+<div id="tip" role="tooltip"></div>
+
+<script>
+/* Datos generados por analisis_cancelaciones.py (datos_dashboard.json) */
+const D = {"total": {"tasa": 37.5}, "hoteles": {"City Hotel": {"tasa": 42.2, "pct_cancelaciones": 74.9}, "Resort Hotel": {"tasa": 28.1, "pct_cancelaciones": 25.1}}, "tipos": {"No Deposit": {"tasa": 28.7, "pct_reservas": 87.4, "pct_cancelaciones": 67.0}, "Non Refund": {"tasa": 99.4, "pct_reservas": 12.4, "pct_cancelaciones": 32.9}, "Refundable": {"tasa": 22.2, "pct_reservas": 0.1, "pct_cancelaciones": 0.1}}, "hoteles_mes": {"todas": {"City Hotel": [40.2, 38.7, 37.4, 46.6, 44.9, 45.1, 41.3, 40.6, 42.6, 43.5, 38.8, 43.2], "Resort Hotel": [15.0, 25.9, 23.1, 29.7, 29.1, 33.4, 31.7, 33.7, 32.3, 27.7, 19.2, 24.5]}, "sin_deposito": {"City Hotel": [28.9, 29.8, 27.2, 33.9, 31.8, 29.7, 36.1, 33.9, 26.0, 28.4, 26.5, 32.9], "Resort Hotel": [13.9, 20.5, 19.1, 24.4, 27.1, 31.1, 31.3, 33.5, 24.4, 21.8, 17.5, 21.5]}}, "hoteles_amb": {"todas": {"City Hotel": 42.2, "Resort Hotel": 28.1}, "sin_deposito": {"City Hotel": 30.9, "Resort Hotel": 25.0}}, "todas": {"tasa": 37.5, "grupos": {"ext_ota": {"pct_reservas": 37.8, "pct_cancelaciones": 34.8, "tasa": 34.5}, "portugal": {"pct_reservas": 40.1, "pct_cancelaciones": 62.1, "tasa": 58.1}, "ext_resto": {"pct_reservas": 22.1, "pct_cancelaciones": 3.1, "tasa": 5.3}}, "extranjeros": {"pct_reservas": 59.9, "pct_cancelaciones": 37.9, "tasa": 23.7}, "canc_origen": {"Portugal": {"ota": 12.3, "resto": 49.8}, "Extranjero": {"ota": 34.8, "resto": 3.1}}, "tasa_origen": {"Portugal": 58.1, "Extranjero": 23.7}, "canc_ext_canal": {"Online TA": 34.8, "Offline TA/TO": 0.4, "Direct": 1.6, "Groups": 1.0, "Corporate": 0.1, "Otros": 0.0}, "canc_pt_canal": {"Online TA": 12.3, "Offline TA/TO": 18.4, "Direct": 2.7, "Groups": 26.5, "Corporate": 2.2, "Otros": 0.1}, "lineas": {"portugal": [13.5, 40.8, 61.1, 72.7, 87.9], "ext_ota": [8.1, 29.4, 36.1, 40.8, 49.3], "ext_resto": [2.6, 5.0, 4.7, 6.8, 6.3], "extranjeros": [5.7, 21.8, 26.3, 29.0, 27.5], "total": [9.7, 28.1, 37.9, 44.9, 57.2]}, "paneles": {"Extranjero": {"ota": [8.1, 29.4, 36.1, 40.8, 49.3], "resto": [2.6, 5.0, 4.7, 6.8, 6.3]}, "Portugal": {"ota": [12.5, 42.6, 56.8, 63.3, 73.8], "resto": [14.0, 39.7, 63.0, 75.6, 89.7]}}}, "sin_deposito": {"tasa": 28.7, "grupos": {"ext_ota": {"pct_reservas": 43.2, "pct_cancelaciones": 51.9, "tasa": 34.5}, "portugal": {"pct_reservas": 32.0, "pct_cancelaciones": 44.7, "tasa": 40.1}, "ext_resto": {"pct_reservas": 24.8, "pct_cancelaciones": 3.5, "tasa": 4.0}}, "extranjeros": {"pct_reservas": 68.0, "pct_cancelaciones": 55.3, "tasa": 23.4}, "canc_origen": {"Portugal": {"ota": 18.2, "resto": 26.5}, "Extranjero": {"ota": 51.9, "resto": 3.5}}, "tasa_origen": {"Portugal": 40.1, "Extranjero": 23.4}, "canc_ext_canal": {"Online TA": 51.9, "Offline TA/TO": 0.6, "Direct": 2.5, "Groups": 0.3, "Corporate": 0.1, "Otros": 0.0}, "canc_pt_canal": {"Online TA": 18.2, "Offline TA/TO": 10.5, "Direct": 3.9, "Groups": 9.7, "Corporate": 2.2, "Otros": 0.2}, "lineas": {"portugal": [12.6, 36.0, 48.7, 53.8, 69.6], "ext_ota": [8.0, 29.4, 36.1, 40.8, 49.2], "ext_resto": [2.6, 4.8, 4.1, 5.1, 3.4], "extranjeros": [5.7, 21.8, 26.2, 28.7, 26.4], "total": [9.2, 26.3, 32.4, 35.0, 38.5]}, "paneles": {"Extranjero": {"ota": [8.0, 29.4, 36.1, 40.8, 49.2], "resto": [2.6, 4.8, 4.1, 5.1, 3.4]}, "Portugal": {"ota": [11.7, 42.6, 56.7, 63.1, 73.5], "resto": [13.0, 31.7, 43.5, 47.4, 68.1]}}}};
+
+const NB = '\u00a0';
+const f1 = x => Number(x).toLocaleString('es-ES', {minimumFractionDigits:1, maximumFractionDigits:1}) + NB + '%';
+const r0 = x => Math.round(x);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const $ = id => document.getElementById(id);
+const AMB = {sin_deposito:'solo reservas sin depósito', todas:'todas las reservas'};
+let ambito = 'sin_deposito';
+
+/* Tooltip: solo porcentajes */
+const tip = $('tip');
+function place(x, y){ const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(Math.max(8, x + 14), innerWidth - w - 8) + 'px';
+  const t = y - h - 14; tip.style.top = (t < 8 ? y + 18 : t) + 'px'; }
+function bindTip(el, fn){
+  const show = () => { const h = fn(); if (!h) return; tip.innerHTML = h; tip.classList.add('on'); };
+  const atEl = () => { const r = el.getBoundingClientRect(); place(r.left + r.width/2, r.top); };
+  el.addEventListener('mouseenter', e => { show(); place(e.clientX, e.clientY); });
+  el.addEventListener('mousemove', e => place(e.clientX, e.clientY));
+  el.addEventListener('mouseleave', () => tip.classList.remove('on'));
+  el.addEventListener('focus', () => { show(); atEl(); });
+  el.addEventListener('blur', () => tip.classList.remove('on'));
+  el.addEventListener('touchstart', () => { show(); atEl(); }, {passive:true});
+}
+document.addEventListener('touchstart', e => { if (!e.target.closest('[data-tip]')) tip.classList.remove('on'); }, {passive:true});
+addEventListener('scroll', () => { if (!document.activeElement?.matches('[data-tip]')) tip.classList.remove('on'); }, {passive:true});
+const T = (title, ...l) => `<div class="t">${esc(title)}</div>` + l.map((x, i) => `<div${i ? ' class="m"' : ''}>${x}</div>`).join('');
+
+/* ---------------- 1 · Cuánto se cancela ---------------- */
+function renderGancho(){
+  const tot = D.total.tasa, u = D.hoteles['City Hotel'], r = D.hoteles['Resort Hotel'];
+  const filled = Math.floor(tot), nu = Math.round(filled * u.pct_cancelaciones / 100), nr = filled - nu;
+  $('hero').textContent = f1(tot);
+  const w = $('waffle');
+  w.setAttribute('aria-label', `De cada 100 reservas, ${nu} canceladas del hotel urbano, ${nr} del resort y ${100 - filled} no canceladas.`);
+  w.innerHTML = Array.from({length:100}, (_, i) => `<span data-tip data-k="${i < nu ? 'u' : i < filled ? 'r' : 'n'}" class="${i < nu ? 'u' : i < filled ? 'r' : ''}"></span>`).join('');
+  w.querySelectorAll('span').forEach(sq => bindTip(sq, () => sq.dataset.k === 'u'
+    ? T('Hotel urbano', `${f1(u.pct_cancelaciones)} de las cancelaciones`, `cancela el ${f1(u.tasa)} de sus reservas`)
+    : sq.dataset.k === 'r' ? T('Resort', `${f1(r.pct_cancelaciones)} de las cancelaciones`, `cancela el ${f1(r.tasa)} de sus reservas`)
+    : T('No canceladas', `${f1(100 - tot)} de las reservas`)));
+  $('cap1').innerHTML = `<strong>3 de cada 4 cancelaciones</strong> son del hotel urbano.`;
+}
+
+/* Barras verticales con anotaciones. bars: [{name, det, segs:[{v, c, lab, tip}]}] */
+function vbars(el, bars, ymax, H, noTot){
+  const px = v => v / ymax * H;
+  el.style.height = (H + 26) + 'px';
+  el.innerHTML = bars.map((b, bi) => {
+    const tot = b.segs.reduce((a, x) => a + x.v, 0);
+    return `<div class="colm">${noTot ? '' : `<div class="tot">${r0(tot)}${NB}%</div>`}<div class="stk">` +
+      b.segs.map((sg, si) => `<div class="seg" data-tip tabindex="0" data-b="${bi}" data-s="${si}" style="height:${px(sg.v)}px;background:${sg.c};color:${sg.ink || '#fff'}">${sg.lab && px(sg.v) >= 18 ? r0(sg.v) + NB + '%' : ''}</div>`).join('') +
+      `</div></div>`; }).join('');
+  let lab = el.nextElementSibling;
+  if (!lab || !lab.classList.contains('vbl')){ lab = document.createElement('div'); lab.className = 'vbl'; el.after(lab); }
+  lab.innerHTML = bars.map(b => `<div><b>${b.name}</b>${b.det ? `<span>${b.det}</span>` : ''}</div>`).join('');
+  el.querySelectorAll('.seg').forEach(d => { const sg = bars[+d.dataset.b].segs[+d.dataset.s]; bindTip(d, () => sg.tip); });
+  el.setAttribute('aria-label', bars.map(b => `${b.name}${b.det ? ' ' + b.det : ''}: ` + b.segs.map(sg => f1(sg.v)).join(' + ')).join('; '));
+}
+
+/* Filas de barras horizontales al 100 %. rows: [{name, sw, segs:[{v, c, ink, txt, tip}]}] */
+function hrows(el, rows, labelW){
+  el.innerHTML = rows.map((r, ri) => `<div class="hrow" style="grid-template-columns:${labelW || 170}px 1fr"><div class="name">${r.sw ? `<span class="sw" style="background:${r.sw}"></span>` : ''}${r.name}</div><div class="bar">` +
+    r.segs.map((sg, si) => `<div data-tip tabindex="0" data-r="${ri}" data-s="${si}" style="flex:${sg.v} 1 0;background:${sg.c};color:${sg.ink || '#fff'}${sg.txt ? '' : ';padding:0'}">${sg.txt || ''}</div>`).join('') + '</div></div>').join('');
+  el.querySelectorAll('[data-r]').forEach(d => { const sg = rows[+d.dataset.r].segs[+d.dataset.s]; bindTip(d, () => sg.tip); });
+  el.setAttribute('aria-label', rows.map(r => r.name + ': ' + r.segs.filter(sg => sg.txt).map(sg => sg.txt).join(', ')).join('; '));
+}
+const canc = (v, name, extra, short) => [
+  {v, c:'var(--canc)', txt:short ? `${r0(v)}${NB}%` : `${r0(v)}${NB}% canceladas`, tip:T(name, `${f1(v)} canceladas`, ...(extra || []))},
+  {v:100 - v, c:'var(--nocanc)', tip:T(name, `${f1(100 - v)} no canceladas`)}];
+
+/* ---------------- 2 · Tipos de reserva ---------------- */
+const SD = D.tipos['No Deposit'], NR = D.tipos['Non Refund'];
+function renderTipos(){
+  const tipos = [{k:'sd', name:'Sin depósito', d:SD, c:'var(--tsd)', ink:'#fff'}, {k:'nr', name:'No reembolsable', d:NR, c:'var(--tnr)', ink:'#1f1f1f'}];
+  const a = $('c2a'), tw = a.clientWidth || 800, tot = SD.pct_reservas + NR.pct_reservas;
+  a.innerHTML = tipos.map(t => { const txt = `${t.name} · ${r0(t.d.pct_reservas)}${NB}%`, fits = t.d.pct_reservas / tot * tw > txt.length * 8.5 + 24;
+    return `<div data-tip tabindex="0" data-k="${t.k}" style="flex:${t.d.pct_reservas} 1 0;background:${t.c};color:${t.ink}">${fits ? txt : r0(t.d.pct_reservas) + NB + '%'}</div>`; }).join('');
+  a.setAttribute('aria-label', tipos.map(t => `${t.name}: ${f1(t.d.pct_reservas)} de las reservas`).join('; '));
+  a.querySelectorAll('[data-k]').forEach(el => { const t = tipos.find(x => x.k === el.dataset.k); bindTip(el, () => T(t.name, `${f1(t.d.pct_reservas)} de las reservas`)); });
+  const b = $('c2b');
+  b.innerHTML = tipos.map(t => `<div class="hrow"><div class="name"><span class="sw" style="background:${t.c}"></span>${t.name}</div><div class="bar">` +
+    `<div data-tip tabindex="0" data-k="${t.k}" data-p="c" style="flex:${t.d.tasa} 1 0;background:var(--canc);color:#fff">${r0(t.d.tasa)}${NB}% canceladas</div>` +
+    `<div data-tip tabindex="0" data-k="${t.k}" data-p="n" style="flex:${100 - t.d.tasa} 1 0;background:var(--nocanc)"></div></div></div>`).join('');
+  b.setAttribute('aria-label', tipos.map(t => `${t.name}: ${f1(t.d.tasa)} canceladas`).join('; '));
+  b.querySelectorAll('[data-k]').forEach(el => { const t = tipos.find(x => x.k === el.dataset.k), c = el.dataset.p === 'c';
+    bindTip(el, () => T(t.name, `${f1(c ? t.d.tasa : 100 - t.d.tasa)} ${c ? 'canceladas' : 'no canceladas'}`)); });
+  $('cap2').innerHTML = `La mayoría de las reservas son sin depósito, y de ellas se cancela casi 1 de cada 3. Las no reembolsables son solo un ${r0(NR.pct_reservas)} %, pero se cancelan <strong>prácticamente todas</strong>. (No se muestra «depósito parcial»: 0,1 % de las reservas.)`;
+  $('bridge').innerHTML = `<strong>Las no reembolsables son pocas y se cancelan casi siempre. Por eso nos centramos en las reservas sin depósito,</strong> que son ${r0(SD.pct_reservas)} de cada 100 reservas y 2 de cada 3 cancelaciones.`;
+}
+
+/* ---------------- 3 · Quién cancela ---------------- */
+/* Redondeo que suma 100 (mayor resto), para que las etiquetas de la barra apilada cuadren */
+function round100(vals){
+  const fl = vals.map(Math.floor), left = Math.round(100 - fl.reduce((a, b) => a + b, 0));
+  vals.map((v, i) => [v - fl[i], i]).sort((a, b) => b[0] - a[0]).slice(0, Math.max(0, left)).forEach(([, i]) => fl[i]++);
+  return fl;
+}
+function renderGrupos(){
+  const B = D[ambito], TO = B.tasa_origen, C = B.canc_origen, G = B.grupos;
+
+  /* 1 · Cuánto cancela cada uno (verde azulado = cancelada, como en el resto de la página) */
+  const tasa = (v, name, c) => [
+    {v, c, txt:`${r0(v)}${NB}%`, tip:T(name, `${f1(v)} canceladas`)},
+    {v:100 - v, c:'var(--nocanc)', tip:T(name, `${f1(100 - v)} no canceladas`)}];
+  hrows($('c3a'), [
+    {name:'Portugal', segs:tasa(TO.Portugal, 'Clientes de Portugal', 'var(--canc)')},
+    {name:'Extranjeros', segs:tasa(TO.Extranjero, 'Clientes extranjeros', 'var(--canc)')}], 110);
+
+  /* 2 · Por qué canal cancelan (intenso = agencia online, claro = otros) */
+  const dentro = o => { const t = C[o].ota + C[o].resto; return {ota:C[o].ota / t * 100, resto:C[o].resto / t * 100}; };
+  const canal = (o, nombre, de, c, cl) => { const d = dentro(o); return {name:nombre, segs:[
+    {v:d.ota, c, txt:`Agencia online · ${r0(d.ota)}${NB}%`, tip:T(`${nombre} · agencia online`, `${f1(d.ota)} de las cancelaciones de ${de}`)},
+    {v:d.resto, c:cl, ink:'#1f1f1f', txt:d.resto >= 12 ? `Otros canales · ${r0(d.resto)}${NB}%` : '', tip:T(`${nombre} · otros canales`, `${f1(d.resto)} de las cancelaciones de ${de}`)}]}; };
+  hrows($('c3b'), [canal('Portugal', 'Portugal', 'Portugal', 'var(--pt)', 'var(--pt-l)'),
+                   canal('Extranjero', 'Extranjeros', 'los extranjeros', 'var(--ex)', 'var(--ex-l)')], 110);
+  /* Si «Agencia online · xx %» no cabe, se deja solo «xx %» */
+  $('c3b').querySelectorAll('[data-r]').forEach(d => { if (d.textContent && d.scrollWidth > d.clientWidth + 1) d.textContent = d.textContent.replace(/^.* · /, ''); });
+
+  /* Conclusión · una barra apilada al 100 % de las cancelaciones */
+  const SEG = [
+    {o:'Portugal', k:'ota', name:'Portugal · agencia online', lab:'agencia online', c:'var(--pt)', ink:'#fff'},
+    {o:'Portugal', k:'resto', name:'Portugal · otros canales', lab:'otros canales', c:'var(--pt-l)', ink:'#1f1f1f'},
+    {o:'Extranjero', k:'ota', name:'Extranjeros · agencia online', lab:'agencia online', c:'var(--ex)', ink:'#fff'},
+    {o:'Extranjero', k:'resto', name:'Extranjeros · otros canales', lab:'otros canales', c:'var(--ex-l)', ink:'#1f1f1f'}];
+  const v = SEG.map(sg => C[sg.o][sg.k]), p = round100(v);
+  const pt = p[0] + p[1], ex = p[2] + p[3], dos = pt + p[2];
+  /* Canales dentro de «Portugal · otros canales» (líneas discontinuas) */
+  const OTROS = [['Offline TA/TO', 'agencias tradicionales'], ['Groups', 'grupos'], ['Direct', 'directo'], ['Corporate', 'empresas y otros']];
+  const desglose = PC => OTROS.map(([k, n]) => ({n, v:PC[k] + (k === 'Corporate' ? PC.Otros : 0)}));
+  const SUB = desglose(B.canc_pt_canal), SUBX = desglose(B.canc_ext_canal);
+  const subTot = SUB.reduce((a, x) => a + x.v, 0);
+  let acc = 0;
+  const dashes = SUB.slice(0, -1).map(x => { acc += x.v; return `<i class="dl" style="left:${(acc / subTot * 100).toFixed(2)}%"></i>`; }).join('');
+  const el = $('c3c');
+  el.innerHTML = `<div class="brk"><div style="flex:${v[0] + v[1]} 1 0">Portugal · ${pt}${NB}%</div><div style="flex:${v[2] + v[3]} 1 0">Extranjeros · ${ex}${NB}%</div></div>` +
+    `<div class="stk100">` + SEG.map((sg, i) => `<div data-tip tabindex="0" data-i="${i}" style="flex:${v[i]} 1 0;background:${sg.c};color:${sg.ink}">${i === 1 ? dashes : ''}<b>${p[i]}${NB}%</b><span>${sg.lab}</span></div>`).join('') + `</div>`;
+  el.querySelectorAll('[data-i]').forEach(d => {
+    const sg = SEG[+d.dataset.i];
+    const i = +d.dataset.i, sub = i === 1 ? SUB : i === 3 ? SUBX : null;
+    bindTip(d, () => T(sg.name, `${f1(v[i])} de todas las cancelaciones`, ...(sub ? sub.map(x => `${x.n}: ${f1(x.v)}`) : [])));
+    if (d.scrollWidth > d.clientWidth + 1) d.querySelector('span').remove();   /* si no cabe, solo el % */
+    if (d.scrollWidth > d.clientWidth + 1){ d.querySelectorAll('b,span').forEach(t => t.remove()); d.style.padding = '0'; }
+  });
+  el.setAttribute('aria-label', 'Barra apilada, 100 % de las cancelaciones: ' + SEG.map((sg, i) => `${sg.name} ${p[i]} %`).join(', '));
+
+  const sd = ambito === 'sin_deposito', deTxt = sd ? ' sin depósito' : '';
+  const resPt = r0(G.portugal.pct_reservas), resEx = r0(B.extranjeros.pct_reservas);
+  const tPt = r0(TO.Portugal), tEx = r0(TO.Extranjero);
+  /* Misma estructura de frase en los dos modos; solo cambia qué grupo aporta más */
+  const may = ex > pt
+    ? {n:ex, quien:'extranjeros', por:'cancelan menos a menudo, pero reservan mucho más'}
+    : {n:pt, quien:'clientes de Portugal', por:'reservan menos, pero cancelan mucho más a menudo'};
+  $('t3c').innerHTML = `Del total de cancelaciones, ${may.n} de cada 100 son de ${may.quien}: ${may.por}` +
+    `<span>% del total de cancelaciones${sd ? ' (sin depósito)' : ''}</span>`;
+  $('cap3').innerHTML = `De cada 100 cancelaciones${deTxt}, ${pt} son de clientes de Portugal y ${ex} de extranjeros, casi todas (${p[2]}) por agencia online. ` +
+    `Los clientes de Portugal hacen ${resPt} de cada 100 reservas y cancelan el ${tPt}${NB}%; los extranjeros hacen ${resEx} de cada 100 y cancelan el ${tEx}${NB}%.`;
+}
+
+/* ---------------- 4 · Antelación ---------------- */
+const LEAD = ['0-7','8-30','31-90','91-180','>180'];
+const LEAD_L = ['0-7 días','8-30 días','31-90 días','91-180 días','más de 180 días'];
+function lineChart(el, cfg){
+  const W = Math.max(280, el.clientWidth), H = cfg.H || 280, narrow = W < 480;
+  const m = {t:12, r:narrow ? 92 : cfg.rpad, b:42, l:40};
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, n = cfg.x.length;
+  const xs = i => m.l + i * iw / (n - 1), ys = v => m.t + ih - v / cfg.ymax * ih;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(cfg.aria)}">`;
+  for (let v = 0; v <= cfg.ymax; v += cfg.ystep){ s += `<line x1="${m.l}" x2="${m.l + iw}" y1="${ys(v)}" y2="${ys(v)}" stroke="${v ? '#ececec' : '#9a9a9a'}"/><text class="tick" x="${m.l - 6}" y="${ys(v) + 4}" text-anchor="end">${v}${NB}%</text>`; }
+  const every = narrow && n > 8 ? 2 : 1;
+  cfg.x.forEach((l, i) => { if (i % every === 0) s += `<text class="tick" x="${xs(i)}" y="${m.t + ih + 17}" text-anchor="middle"${narrow ? ' style="font-size:10px"' : ''}>${l}</text>`; });
+  s += `<text class="axis-title" x="${m.l + iw / 2}" y="${H - 3}" text-anchor="middle">${cfg.xTitle}</text>`;
+  cfg.series.forEach(se => s += `<path d="${se.v.map((v, i) => (i ? 'L' : 'M') + xs(i).toFixed(1) + ',' + ys(v).toFixed(1)).join('')}" fill="none" style="stroke:${se.c}" stroke-width="2.5" stroke-linejoin="round"${se.dash ? ' stroke-dasharray="6 4"' : ''}/>`);
+  cfg.series.forEach(se => se.v.forEach((v, i) => { const x = xs(i), y = ys(v);
+    s += se.sq ? `<rect x="${x - 4.5}" y="${y - 4.5}" width="9" height="9" rx="1" style="fill:${se.c}" stroke="#fff" stroke-width="2"/>`
+       : se.tri ? `<path d="M${x},${y - 5.5}L${x + 5.5},${y + 4.5}L${x - 5.5},${y + 4.5}Z" style="fill:${se.c}" stroke="#fff" stroke-width="1.5"/>`
+       : `<circle cx="${x}" cy="${y}" r="4.5" style="fill:${se.c}" stroke="#fff" stroke-width="2"/>`; }));
+  const ends = cfg.series.map(se => ({y:ys(se.v[n - 1]), se})).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 18) ends[i].y = ends[i - 1].y + 18;
+  ends.forEach(e => s += `<text class="endlab" x="${m.l + iw + 10}" y="${e.y + 4}">${narrow ? (e.se.shortN || e.se.short) : e.se.short}</text>`);
+  const step = iw / (n - 1);
+  s += `<line class="guide" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="#9a9a9a" stroke-dasharray="3 3" style="display:none"/>`;
+  cfg.x.forEach((_, i) => { const x0 = Math.max(m.l, xs(i) - step / 2), x1 = Math.min(m.l + iw, xs(i) + step / 2);
+    s += `<rect class="hit" data-tip data-i="${i}" x="${x0}" y="${m.t}" width="${x1 - x0}" height="${ih}" tabindex="0" aria-label="${esc(cfg.xFull[i] + ': ' + cfg.series.map(se => se.name + ' ' + f1(se.v[i])).join(', '))}"/>`; });
+  el.innerHTML = s + '</svg>';
+  const guide = el.querySelector('.guide');
+  el.querySelectorAll('.hit').forEach(h => { const i = +h.dataset.i;
+    const on = () => { guide.setAttribute('x1', xs(i)); guide.setAttribute('x2', xs(i)); guide.style.display = ''; }, off = () => guide.style.display = 'none';
+    ['mouseenter', 'focus'].forEach(e => h.addEventListener(e, on)); ['mouseleave', 'blur'].forEach(e => h.addEventListener(e, off));
+    bindTip(h, () => `<div class="t">${esc(cfg.xFull[i])} · % canceladas</div>` + cfg.series.map(se =>
+      `<div><span class="sw" style="background:${se.c};width:9px;height:9px;margin-right:6px;vertical-align:0"></span>${esc(se.name)}: <b>${f1(se.v[i])}</b></div>`).join('')); });
+}
+
+/* ---------------- Hoteles por mes ---------------- */
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESES_L = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function renderHoteles(){
+  const M = D.hoteles_mes.todas, U = M['City Hotel'], R = M['Resort Hotel'];
+  lineChart($('cH'), {x:MESES, xFull:MESES_L, ymax:50, ystep:10, H:270, rpad:70, xTitle:'Mes de llegada',
+    aria:`Cancelación por mes de llegada, todas las reservas. Urbano: ${U.map(f1).join(', ')}. Resort: ${R.map(f1).join(', ')}.`,
+    series:[{name:'Hotel urbano', short:'Urbano', c:'var(--urbano)', v:U}, {name:'Resort', short:'Resort', c:'var(--resort)', sq:true, v:R}]});
+}
+
+/* ---------------- 4 · Antelación ---------------- */
+function renderLineas(){
+  const L = D[ambito].lineas;
+  lineChart($('c4'), {x:LEAD, xFull:LEAD_L, ymax:100, ystep:25, H:280, rpad:150, xTitle:'Días de antelación de la reserva',
+    aria:`Cancelación según la antelación, ${AMB[ambito]}.`,
+    series:[
+      {name:'Portugal', short:'Portugal', c:'var(--pt)', v:L.portugal},
+      {name:'Extranjeros', short:'Extranjeros', c:'var(--ex)', sq:true, v:L.extranjeros}]});
+  $('sub4').textContent = `% de reservas canceladas según los días entre la reserva y la llegada (${AMB[ambito]})`;
+  $('cap4').innerHTML = `Con menos de una semana de antelación se cancela poco: ${r0(L.total[0])} de cada 100 reservas. Con más de 6 meses de antelación, los clientes de Portugal llegan a cancelar <strong>${r0(L.portugal[4])} de cada 100</strong>; los extranjeros cancelan mucho menos (${r0(L.extranjeros[4])} de cada 100). En ambos hoteles se observa un comportamiento similar.`;
+}
+
+/* ---------------- Interruptor global ---------------- */
+document.querySelectorAll('.seg-ctl button').forEach(b => b.addEventListener('click', () => {
+  ambito = b.dataset.a;
+  document.querySelectorAll('.seg-ctl button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  renderGrupos(); renderLineas();
+}));
+
+$('headline').textContent = BIG_IDEA.trim() || '[Big Idea pendiente: escribe el texto en BIG_IDEA, al principio del archivo]';
+renderGancho(); renderHoteles(); renderTipos(); renderGrupos(); renderLineas();
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { renderHoteles(); renderTipos(); renderGrupos(); renderLineas(); }, 150); });
+</script>
+</body>
+</html>
